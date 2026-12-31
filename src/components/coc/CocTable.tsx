@@ -41,6 +41,7 @@ import {
   getCocEntityImageSrc,
   getCocGearUpImageSrc,
 } from './cocBuildingImages';
+import { CocCraftedDefensesTable } from './CocCraftedDefensesTable';
 import { CocResourceIcon } from './CocResourceIcons';
 
 const HOME_GEAR_UP_KEY_BY_ID: Record<number, CocGearUpKey> = {
@@ -149,6 +150,7 @@ interface CocTableProps {
   sectionHeaderLabel: string;
   groups: CocItemGroupPlan[];
   superchargeByParentId?: Map<number, CocItemGroupPlan>;
+  layoutMode?: 'default' | 'crafted';
   language: CocLanguage;
   hallShort: string;
   hallLevel: number;
@@ -1133,6 +1135,7 @@ export function CocTable({
   sectionHeaderLabel,
   groups,
   superchargeByParentId,
+  layoutMode = 'default',
   language,
   hallShort,
   hallLevel,
@@ -1167,8 +1170,28 @@ export function CocTable({
 
   return (
     <div className="space-y-3">
-      {/* Desktop/Tablet */}
-      <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs">
+      {layoutMode === 'crafted' ? (
+        <CocCraftedDefensesTable
+          groups={groups}
+          language={language}
+          onStartUpgrade={onStartUpgrade}
+          onCompleteUpgrade={onCompleteUpgrade}
+          onEditUpgradeTimer={onEditUpgradeTimer}
+          renderUpgradesCell={(group, instance) => (
+            <InstanceUpgradesCell
+              group={group}
+              instance={instance}
+              language={language}
+              hallShort={hallShort}
+              nowMs={nowMs}
+              onOpenAllLevels={handleOpenAllLevels}
+            />
+          )}
+        />
+      ) : (
+        <>
+          {/* Desktop/Tablet */}
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="bg-slate-100/90 text-slate-800 border-b border-slate-200">
@@ -1404,7 +1427,9 @@ export function CocTable({
             </Fragment>
           );
         })}
-      </div>
+          </div>
+        </>
+      )}
 
       {allLevelsTarget && (
         <AllLevelsModal

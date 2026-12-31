@@ -422,7 +422,7 @@ export function JornadaSalaryCalculator({
           {/* Ação direta: enviar para Lançamentos ou Recorrentes */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-3.5">
             <h3 className="text-xs font-bold uppercase tracking-wide text-slate-800">
-              Enviar para a Jornada ({formatYearMonthLabel(yearMonth)})
+              Enviar para Finanças ({formatYearMonthLabel(yearMonth)})
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">

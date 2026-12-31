@@ -198,7 +198,7 @@ export function CocOverviewPanel({
       nextHallUnlocks.push(u.quantity > 1 ? `${label} ×${u.quantity}` : label);
     }
   }
-  if (isHome && nextHallLevelData?.level === 17) {
+  if (isHome && nextHallLevelData?.level === 12) {
     const craftingStation = catalogById.get(COC_CRAFTING_STATION_ID);
     if (craftingStation) {
       const label = getCocItemLabel(craftingStation, language);

@@ -9,12 +9,23 @@ interface HomeViewProps {
 export function HomeView({ onAbrirTela }: HomeViewProps) {
   return (
     <div className="flex-1 flex flex-col">
-      <header className="bg-white border-b border-slate-200">
+      <header className="bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex items-center justify-between gap-4">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-wide text-slate-900 leading-tight">
-            Ferramentas
-          </h1>
-          <PWAInstallButton />
+          <div className="hidden sm:block flex-1" aria-hidden="true" />
+          <div className="flex items-center justify-center gap-3.5 min-w-0 flex-1 sm:flex-none">
+            <img
+              src="/src/assets/images/jornada_compass_circle.png"
+              alt="Logo Jornada"
+              referrerPolicy="no-referrer"
+              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-contain shrink-0 drop-shadow-xs"
+            />
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-wide text-slate-900 leading-tight whitespace-nowrap shrink-0">
+              Jornada
+            </h1>
+          </div>
+          <div className="flex-1 flex justify-end empty:hidden sm:empty:block">
+            <PWAInstallButton />
+          </div>
         </div>
       </header>
 
@@ -28,8 +39,9 @@ export function HomeView({ onAbrirTela }: HomeViewProps) {
             <div className="flex items-start justify-between gap-4">
               <div className="w-12 h-12 rounded-full bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 shadow-2xs">
                 <img
-                  src="/assets/aistudio/image_fcbec019_14737857.png"
-                  alt="Logo Jornada"
+                  src="/src/assets/images/financas_icon_circle.png"
+                  alt="Logo Finanças"
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -41,7 +53,7 @@ export function HomeView({ onAbrirTela }: HomeViewProps) {
 
             <div className="min-w-0">
               <h2 className="font-display text-2xl sm:text-[1.65rem] font-bold tracking-wide text-slate-900 leading-tight">
-                Jornada
+                Finanças
               </h2>
               <p className="text-sm sm:text-base text-slate-600 mt-1.5 leading-relaxed">
                 Faça a organização financeira.

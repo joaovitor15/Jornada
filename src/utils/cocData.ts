@@ -804,7 +804,7 @@ export function buildCocCatalog(
       : b._id === COC_OTTO_OUTPOST_ID
         ? [{ hallLevel: b.levels[0]?.required_townhall ?? 6, quantity: 1 }]
         : b._id === COC_CRAFTING_STATION_ID
-          ? [{ hallLevel: b.levels[0]?.required_townhall ?? 17, quantity: 1 }]
+          ? [{ hallLevel: b.levels[0]?.required_townhall ?? 12, quantity: 1 }]
           : (unlockMap.get(b._id) ?? []);
 
     if (!isHall && unlockSteps.length === 0) continue;
@@ -927,7 +927,7 @@ export function buildCocCatalog(
       b._id === COC_CRAFTING_STATION_ID &&
       Array.isArray(b.seasonal_defenses)
     ) {
-      const stationUnlockHall = b.levels[0]?.required_townhall ?? 17;
+      const stationUnlockHall = b.levels[0]?.required_townhall ?? 12;
       for (const sd of b.seasonal_defenses) {
         const { namePt: defNamePt, nameEn: defNameEn } = resolveName(
           sd.name,

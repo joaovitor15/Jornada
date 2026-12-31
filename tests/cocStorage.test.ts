@@ -153,6 +153,45 @@ const TEST_CATALOG: CocCatalogItem[] = [
     isWall: false,
     queueKey: 'lab',
   },
+  {
+    id: 1000097,
+    nameEn: 'Crafting Station',
+    namePt: 'Estação de Criação',
+    village: 'home',
+    category: 'buildings',
+    section: 'defenses',
+    rawType: 'Building',
+    levels: [{ level: 1, timeSeconds: 0, cost: {}, requiredHall: 12 }],
+    minLevel: 0,
+    initialLevel: 0,
+    maxLevel: 1,
+    unlockHall: 12,
+    hallUnlockSteps: [{ hallLevel: 12, quantity: 1 }],
+    usesMultipleInstances: false,
+    isWall: false,
+    queueKey: 'builders',
+  },
+  {
+    id: 102000042,
+    nameEn: 'Rocket Artillery HP',
+    namePt: 'HP da Artilharia de Foguetes',
+    village: 'home',
+    category: 'crafted',
+    section: 'crafted',
+    rawType: 'CraftedDefenseModule',
+    levels: [
+      { level: 1, timeSeconds: 0, cost: {}, requiredHall: 12 },
+      { level: 2, timeSeconds: 21600, cost: { elixir: 3500000 }, requiredHall: 13 },
+    ],
+    minLevel: 1,
+    initialLevel: 1,
+    maxLevel: 2,
+    unlockHall: 12,
+    hallUnlockSteps: [{ hallLevel: 12, quantity: 1 }],
+    usesMultipleInstances: false,
+    isWall: false,
+    queueKey: 'builders',
+  },
 ];
 
 describe('cocStorage - sanitização e recuperação de dados salvos', () => {
@@ -322,5 +361,29 @@ describe('cocStorage - parseCocImportJson', () => {
       result.state?.builderBase.levels[String(BB_BABY_DRAGON_ID)],
       [7],
     );
+  });
+
+  it('importa Estação de Criação (1000097) sem lvl e módulos de Crafted Defenses', () => {
+    const base = createDefaultCocState();
+    const payload = JSON.stringify({
+      tag: '#R0YY9VQRJ',
+      buildings: [
+        { data: COC_TOWN_HALL_ID, lvl: 15 },
+        {
+          data: 1000097,
+          types: [
+            {
+              data: 103000014,
+              modules: [{ data: 102000042, lvl: 2 }],
+            },
+          ],
+        },
+      ],
+    });
+
+    const result = parseCocImportJson(payload, TEST_CATALOG, base);
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.state?.home.levels['1000097'], [1]);
+    assert.deepEqual(result.state?.home.levels['102000042'], [2]);
   });
 });

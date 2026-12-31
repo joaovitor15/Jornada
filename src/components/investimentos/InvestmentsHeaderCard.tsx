@@ -75,7 +75,7 @@ export function InvestmentsHeaderCard({
           </div>
           <p className="text-xs text-slate-600 mt-1">
             Última cotação: {formatUpdatedAt(latestQuoteUpdate)} · separado do
-            saldo mensal da Jornada.
+            saldo mensal de Finanças.
           </p>
         </div>
 

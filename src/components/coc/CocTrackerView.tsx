@@ -707,7 +707,7 @@ export function CocTrackerView({ user, onVoltar }: CocTrackerViewProps) {
           if (sec.key === 'supercharge' && villageState.hallLevel < 18) {
             return false;
           }
-          if (sec.key === 'crafted' && villageState.hallLevel < 17) {
+          if (sec.key === 'crafted' && villageState.hallLevel < 12) {
             return false;
           }
           return unlockedSections.has(sec.key);
@@ -959,6 +959,7 @@ export function CocTrackerView({ user, onVoltar }: CocTrackerViewProps) {
                           ? superchargeByParentId
                           : undefined
                       }
+                      layoutMode={activeSectionKey === 'crafted' ? 'crafted' : 'default'}
                       language={language}
                       hallShort={hallShort}
                       hallLevel={villageState.hallLevel}

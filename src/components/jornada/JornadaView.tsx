@@ -182,7 +182,7 @@ export function JornadaView({ user, onVoltar }: JornadaViewProps) {
   return (
     <div className="flex-1 flex flex-col bg-white text-slate-900">
       <ScreenHeader
-        title="Jornada"
+        title="Finanças"
         onVoltar={onVoltar}
         actions={
           <>
@@ -217,7 +217,7 @@ export function JornadaView({ user, onVoltar }: JornadaViewProps) {
               options={TAB_OPTIONS}
               value={activeTab}
               onChange={setActiveTab}
-              ariaLabel="Seções da Jornada"
+              ariaLabel="Seções de Finanças"
               roleMode="tablist"
             />
           </div>

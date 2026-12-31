@@ -393,6 +393,12 @@ export function parseCocImportJson(
 
         // Defesas Criadas (módulos aninhados dentro da Estação de Criação em entry.types)
         if (isHome && Array.isArray(entry.types)) {
+          if (typeof entry.data === 'number' && typeof entry.lvl !== 'number') {
+            const stationId = Math.trunc(entry.data);
+            if (catalogById.has(stationId) && !instancesByItem.has(stationId)) {
+              instancesByItem.set(stationId, [{ lvl: 1 }]);
+            }
+          }
           for (const craftedType of entry.types) {
             if (!craftedType || !Array.isArray(craftedType.modules)) continue;
             for (const mod of craftedType.modules) {

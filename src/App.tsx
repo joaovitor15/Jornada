@@ -300,11 +300,11 @@ export default function App() {
       {telaAtiva === 'jornada' && (
         <ErrorBoundary
           key="jornada"
-          moduleName="Jornada"
+          moduleName="Finanças"
           onBack={handleVoltarInicio}
         >
           <Suspense
-            fallback={<ModuleLoadingFallback label="Jornada" />}
+            fallback={<ModuleLoadingFallback label="Finanças" />}
           >
             <JornadaView user={user} onVoltar={handleVoltarInicio} />
           </Suspense>
