@@ -1,0 +1,115 @@
+{
+  "normais": [
+    {
+      "slug": "lt-honu",
+      "legacyId": "lt-honu",
+      "nome": "Lt. Honu",
+      "tropa": "Fuzileiro",
+      "tropaOriginal": "Rifleman"
+    },
+    {
+      "slug": "lt-julius-mass",
+      "legacyId": "lt-julius-mass",
+      "nome": "Lt. Julius Mass",
+      "tropa": "Peso-Pesado",
+      "tropaOriginal": "Heavy"
+    },
+    {
+      "slug": "lt-roberto-falcao",
+      "nome": "Lt. Roberto Falcao",
+      "tropa": "Zooka",
+      "tropaOriginal": "Zooka"
+    },
+    {
+      "slug": "queen-nafanua",
+      "nome": "Queen Nafanua",
+      "tropa": "Guerreiro",
+      "tropaOriginal": "Warrior"
+    },
+    {
+      "slug": "tl-40-doomfetti",
+      "nome": "TL-40 Doomfetti",
+      "tropa": "Tanque",
+      "tropaOriginal": "Tank"
+    }
+  ],
+  "elite": [
+    {
+      "slug": "lt-kai",
+      "legacyId": "lt-kai",
+      "nome": "Lt. Kai",
+      "tropa": "Granadeiro",
+      "tropaOriginal": "Grenadier"
+    },
+    {
+      "slug": "lt-kofi-nwunu",
+      "legacyId": "lt-kofi-nwunu",
+      "nome": "Lt. Kofi Nwunu",
+      "tropa": "Criogênea",
+      "tropaOriginal": "Cryoneer"
+    },
+    {
+      "slug": "ml-404-mechalodon",
+      "legacyId": "ml-404-mechalodon",
+      "nome": "ML-404 Mechalodon",
+      "tropa": "Meca",
+      "tropaOriginal": "Mech"
+    },
+    {
+      "slug": "queen-nafanua",
+      "legacyId": "queen-nafanua",
+      "nome": "Queen Nafanua",
+      "tropa": "Guerreiro",
+      "tropaOriginal": "Warrior"
+    },
+    {
+      "slug": "tl-40-doomfetti",
+      "legacyId": "tl-40-doomfetti",
+      "nome": "TL-40 Doomfetti",
+      "tropa": "Tanque",
+      "tropaOriginal": "Tank"
+    },
+    {
+      "slug": "lt-roberto-falcao",
+      "legacyId": "lt-roberto-falcao",
+      "nome": "Lt. Roberto Falcao",
+      "tropa": "Zooka",
+      "tropaOriginal": "Zooka"
+    },
+    {
+      "slug": "lt-linnea-friskdahl",
+      "legacyId": "lt-linnea-friskdahl",
+      "nome": "Lt. Linnea Friskdahl",
+      "tropa": "Médico",
+      "tropaOriginal": "Medic"
+    },
+    {
+      "slug": "sl-1001-blobster",
+      "legacyId": "sl-1001-blobster",
+      "nome": "SL-1001 Blobster",
+      "tropa": "Incendiário",
+      "tropaOriginal": "Scorcher"
+    },
+    {
+      "slug": "lt-phasimov",
+      "legacyId": "lt-phasimov",
+      "nome": "Lt. Phasimov",
+      "tropa": "Guarda Laser",
+      "tropaOriginal": "Laser Ranger"
+    },
+    {
+      "slug": "lt-anna-schlingel",
+      "legacyId": "lt-anna-schlingel",
+      "nome": "Lt. Anna Schlingel",
+      "tropa": "Bombardeiro",
+      "tropaOriginal": "Bombardier"
+    },
+    {
+      "slug": "rc-22-kapowai",
+      "legacyId": "rc-22-kapowai",
+      "nome": "RC-22 Kapowai",
+      "tropa": "Helicóptero Foguete",
+      "tropaOriginal": "Rocket Choppa"
+    }
+  ]
+}
