@@ -21,6 +21,7 @@ import type {
   SeparatedResourceTotals,
   StaticLevelData,
   StaticResourceKey,
+  TrackerLanguage,
 } from '../../../types/tracker';
 import {
   RESOURCE_META,
@@ -30,8 +31,11 @@ import {
   formatNumber,
   getAllDeclaredResourceKeys,
   getPresentResourceKeys,
+  getTrackerItemName,
+  getTrackerResourceLabel,
   getUpgradeProgressPercent,
 } from '../../../utils/trackerData';
+import { getVisibleUpgradeSlice } from '../../../utils/trackerUpgradeSteps';
 
 export function ItemTypeIcon({
   category,
@@ -77,12 +81,14 @@ export function InlineResourceList({
   exact,
   showZerosIfAllZero = true,
   size = 'sm',
+  language = 'pt',
   forceColorClass,
 }: {
   costs: SeparatedResourceTotals;
   exact: boolean;
   showZerosIfAllZero?: boolean;
   size?: 'xs' | 'sm';
+  language?: TrackerLanguage;
   forceColorClass?: string;
 }) {
   let keys: StaticResourceKey[] = getPresentResourceKeys(costs);
@@ -109,7 +115,7 @@ export function InlineResourceList({
         return (
           <span
             key={rk}
-            title={`${meta.labelPt}: ${formatNumber(val)}`}
+            title={`${getTrackerResourceLabel(rk, language)}: ${formatNumber(val)}`}
             className={`inline-flex items-center gap-1 font-mono tabular-nums font-bold ${
               size === 'xs' ? 'text-xs' : 'text-[13px]'
             } ${forceColorClass ?? meta.textClass}`}
@@ -128,33 +134,39 @@ export function InlineResourceList({
   );
 }
 
-function UpgradeStepRow({
+export function UpgradeStepRow({
   lv,
   exact,
+  language = 'pt',
   blockedByArmory,
   currentArmoryLevel,
 }: {
   lv: StaticLevelData;
   exact: boolean;
+  language?: TrackerLanguage;
   blockedByArmory: boolean;
   currentArmoryLevel: number;
 }) {
   const reqParts: string[] = [];
   if (lv.required_hq !== undefined) {
-    reqParts.push(`required_hq: ${lv.required_hq}`);
+    reqParts.push(`${language === 'pt' ? 'QG' : 'HQ'} ${lv.required_hq}`);
   }
   if (lv.required_armory !== undefined) {
-    reqParts.push(`required_armory: ${lv.required_armory}`);
+    reqParts.push(
+      `${language === 'pt' ? 'Arsenal' : 'Armory'} ${lv.required_armory}`,
+    );
   }
   const reqText = reqParts.join(' · ');
 
   const tooltip = [
-    `Nível ${lv.level}`,
+    `${language === 'pt' ? 'Nível' : 'Level'} ${lv.level}`,
     reqText,
     blockedByArmory
-      ? `Bloqueado pelo Armory atual (Nv ${currentArmoryLevel})`
+      ? language === 'pt'
+        ? `Bloqueado pelo Arsenal atual (Nv ${currentArmoryLevel})`
+        : `Blocked by current Armory (Lv ${currentArmoryLevel})`
       : '',
-    `Tempo: ${formatNumber(lv.build_time)}s`,
+    `${language === 'pt' ? 'Tempo' : 'Time'}: ${formatNumber(lv.build_time)}s`,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -176,17 +188,18 @@ function UpgradeStepRow({
               : 'text-slate-600 font-medium'
           }`}
         >
-          Nv {lv.level}:
+          {language === 'pt' ? 'Nv' : 'Lv'} {lv.level}:
         </span>
         <InlineResourceList
           costs={lv.build_cost}
           exact={exact}
+          language={language}
           size="xs"
           forceColorClass={blockedByArmory ? 'text-rose-700' : undefined}
         />
         {blockedByArmory && lv.required_armory !== undefined && (
           <span className="font-mono tabular-nums text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap">
-            Armory {lv.required_armory}
+            {language === 'pt' ? 'Arsenal' : 'Armory'} {lv.required_armory}
           </span>
         )}
       </div>
@@ -203,27 +216,39 @@ function UpgradeStepRow({
 }
 
 export function InstanceUpgradesCellContent({
+  group,
   instance,
   itemMaxFileLevel,
   currentArmoryLevel,
   exact,
+  language,
   nowMs,
+  onOpenAllLevels,
 }: {
+  group: ItemGroupPlan;
   instance: InstanceUpgradePlan;
   itemMaxFileLevel: number;
   currentArmoryLevel: number;
   exact: boolean;
+  language: TrackerLanguage;
   nowMs: number;
+  onOpenAllLevels: (group: ItemGroupPlan, instance: InstanceUpgradePlan) => void;
 }) {
   const activeTimer = instance.activeUpgrade;
 
   if (!activeTimer && instance.remainingCount === 0) {
     const maxedMessage =
       instance.currentLevel >= itemMaxFileLevel
-        ? 'Totalmente atualizado'
+        ? language === 'pt'
+          ? 'Totalmente atualizado'
+          : 'Fully upgraded'
         : instance.currentLevel >= instance.maxAllowedLevel
-          ? 'Totalmente aprimorado para este nível de QG'
-          : `Alvo atingido (Nv ${instance.effectiveTargetLevel})`;
+          ? language === 'pt'
+            ? 'Totalmente aprimorado para este nível de QG'
+            : 'Fully upgraded for this HQ level'
+          : language === 'pt'
+            ? `Alvo atingido (Nv ${instance.effectiveTargetLevel})`
+            : `Target reached (Lv ${instance.effectiveTargetLevel})`;
 
     return (
       <div className="py-2 px-3 text-center text-xs sm:text-sm font-semibold text-emerald-700">
@@ -233,6 +258,9 @@ export function InstanceUpgradesCellContent({
   }
 
   const pct = activeTimer ? getUpgradeProgressPercent(activeTimer, nowMs) : 0;
+  const { visible: visibleLevels, hiddenCount } = getVisibleUpgradeSlice(
+    instance.remainingLevels,
+  );
 
   return (
     <div className="space-y-2.5">
@@ -251,9 +279,13 @@ export function InstanceUpgradesCellContent({
           <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs">
             <span className="inline-flex items-center gap-1 font-mono tabular-nums font-bold text-blue-700">
               <ArrowUp className="w-3.5 h-3.5 stroke-[2.75]" aria-hidden="true" />
-              <span>Nv {activeTimer.targetLevel}</span>
+              <span>
+                {language === 'pt' ? 'Nv' : 'Lv'} {activeTimer.targetLevel}
+              </span>
             </span>
-            <span className="text-slate-600 font-medium">conclui em:</span>
+            <span className="text-slate-600 font-medium">
+              {language === 'pt' ? 'conclui em:' : 'finishes in:'}
+            </span>
             <span className="font-mono tabular-nums font-bold text-slate-900">
               {formatCountdownSeconds(instance.activeRemainingSeconds)}
             </span>
@@ -263,8 +295,8 @@ export function InstanceUpgradesCellContent({
 
       {instance.remainingCount > 0 && (
         <>
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-5 gap-y-1.5">
-            {instance.remainingLevels.map((lv) => {
+          <div className="grid grid-cols-1 gap-y-1.5">
+            {visibleLevels.map((lv) => {
               const blockedByArmory =
                 lv.required_armory !== undefined &&
                 lv.required_armory > currentArmoryLevel;
@@ -273,6 +305,7 @@ export function InstanceUpgradesCellContent({
                   key={lv.level}
                   lv={lv}
                   exact={exact}
+                  language={language}
                   blockedByArmory={blockedByArmory}
                   currentArmoryLevel={currentArmoryLevel}
                 />
@@ -280,13 +313,41 @@ export function InstanceUpgradesCellContent({
             })}
           </div>
 
+          {hiddenCount > 0 && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => onOpenAllLevels(group, instance)}
+                className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:text-blue-800 bg-blue-50/70 hover:bg-blue-100/80 border border-blue-200/80 transition-colors cursor-pointer"
+              >
+                {language === 'pt'
+                  ? `+ ${hiddenCount} ${
+                      hiddenCount === 1
+                        ? 'nível seguinte incluído'
+                        : 'níveis seguintes incluídos'
+                    } no total abaixo`
+                  : `+ ${hiddenCount} more ${
+                      hiddenCount === 1 ? 'level' : 'levels'
+                    } included in total below`}
+              </button>
+            </div>
+          )}
+
           <div
-            title={`Tempo total: ${formatNumber(instance.totalBuildTimeSeconds)} segundos`}
+            title={`${language === 'pt' ? 'Tempo total' : 'Total time'}: ${formatNumber(
+              instance.totalBuildTimeSeconds,
+            )} ${language === 'pt' ? 'segundos' : 'seconds'}`}
             className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-slate-700"
           >
             <span className="font-semibold font-mono tabular-nums text-slate-800 whitespace-nowrap">
               {instance.remainingCount}{' '}
-              {instance.remainingCount === 1 ? 'Nível' : 'Níveis'}
+              {language === 'pt'
+                ? instance.remainingCount === 1
+                  ? 'Nível'
+                  : 'Níveis'
+                : instance.remainingCount === 1
+                  ? 'Level'
+                  : 'Levels'}
             </span>
             <span className="text-slate-400" aria-hidden="true">
               –
@@ -294,6 +355,7 @@ export function InstanceUpgradesCellContent({
             <InlineResourceList
               costs={instance.resourceTotals}
               exact={exact}
+              language={language}
               size="xs"
             />
             <span className="text-slate-400" aria-hidden="true">
@@ -308,7 +370,8 @@ export function InstanceUpgradesCellContent({
                   ·
                 </span>
                 <span className="font-semibold text-rose-700 whitespace-nowrap">
-                  {instance.armoryBlockedCount} bloq. (Armory)
+                  {instance.armoryBlockedCount}{' '}
+                  {language === 'pt' ? 'bloq. (Arsenal)' : 'locked (Armory)'}
                 </span>
               </>
             )}
@@ -323,6 +386,7 @@ export function InstanceLevelControls({
   group,
   instance,
   currentArmoryLevel,
+  language,
   onStartUpgrade,
   onCompleteUpgrade,
   onEditUpgradeTimer,
@@ -331,6 +395,7 @@ export function InstanceLevelControls({
   group: ItemGroupPlan;
   instance: InstanceUpgradePlan;
   currentArmoryLevel: number;
+  language: TrackerLanguage;
   onStartUpgrade: (itemId: number, instanceIndex: number) => void;
   onCompleteUpgrade: (timer: ActiveUpgradeTimer) => void;
   onEditUpgradeTimer: (timer: ActiveUpgradeTimer, label: string) => void;
@@ -348,10 +413,11 @@ export function InstanceLevelControls({
     !blockedAtCurrentArmory &&
     instance.remainingCount === 0;
 
+  const itemName = getTrackerItemName(group.item, language);
   const timerLabel =
     group.instanceCount > 1
-      ? `${group.item.name} #${instance.instanceIndex + 1}`
-      : group.item.name;
+      ? `${itemName} #${instance.instanceIndex + 1}`
+      : itemName;
 
   const calcNextLevel = instance.remainingLevels[0] ?? null;
   const calcAfterActive = Boolean(activeTimer && calcNextLevel);
@@ -483,11 +549,14 @@ export function GroupLeftSummary({
   group,
   currentArmoryLevel,
   exact,
+  language,
 }: {
   group: ItemGroupPlan;
   currentArmoryLevel: number;
   exact: boolean;
+  language: TrackerLanguage;
 }) {
+  const itemName = getTrackerItemName(group.item, language);
   return (
     <div className="flex flex-col items-center text-center gap-2.5">
       <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center text-slate-700">
@@ -500,7 +569,7 @@ export function GroupLeftSummary({
 
       <div className="space-y-0.5">
         <div className="text-sm font-bold text-slate-900 leading-snug">
-          {group.item.name}
+          {itemName}
         </div>
         {((group.unlockedMineQuantity !== null &&
           group.unlockedMineQuantity > 0) ||
@@ -508,7 +577,7 @@ export function GroupLeftSummary({
           <div className="text-[11px] text-slate-500 font-mono tabular-nums">
             {group.unlockedMineQuantity !== null &&
             group.unlockedMineQuantity > 0
-              ? `×${group.unlockedMineQuantity} minas`
+              ? `×${group.unlockedMineQuantity} ${language === 'pt' ? 'minas' : 'mines'}`
               : `×${group.instanceCount}`}
           </div>
         )}
@@ -517,14 +586,15 @@ export function GroupLeftSummary({
       {/* Caixa de resumo total do grupo (exibida quando há melhorias pendentes ou em andamento) */}
       {(group.totalRemainingUpgrades > 0 || group.activeUpgradeCount > 0) && (
         <div
-          title={`Tempo total do grupo: ${formatNumber(
+          title={`${language === 'pt' ? 'Tempo total do grupo' : 'Group total time'}: ${formatNumber(
             group.totalBuildTimeSeconds + group.activeRemainingSeconds,
-          )} segundos`}
+          )} ${language === 'pt' ? 'segundos' : 'seconds'}`}
           className="w-full max-w-[192px] rounded-xl bg-white border border-slate-200 shadow-2xs px-2.5 py-2 space-y-1.5"
         >
           {group.activeUpgradeCount > 0 && (
             <div className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-0.5 font-mono tabular-nums">
-              ↑ {group.activeUpgradeCount} em andamento
+              ↑ {group.activeUpgradeCount}{' '}
+              {language === 'pt' ? 'em andamento' : 'in progress'}
             </div>
           )}
 
@@ -532,7 +602,13 @@ export function GroupLeftSummary({
             <>
               <div className="text-xs font-semibold text-slate-800 font-mono tabular-nums">
                 {group.totalRemainingUpgrades}{' '}
-                {group.totalRemainingUpgrades === 1 ? 'Melhoria' : 'Melhorias'}
+                {language === 'pt'
+                  ? group.totalRemainingUpgrades === 1
+                    ? 'Melhoria'
+                    : 'Melhorias'
+                  : group.totalRemainingUpgrades === 1
+                    ? 'Upgrade'
+                    : 'Upgrades'}
               </div>
 
               <div className="flex flex-col items-center gap-1">
@@ -542,7 +618,7 @@ export function GroupLeftSummary({
                   return (
                     <span
                       key={rk}
-                      title={`${meta.labelPt}: ${formatNumber(val)}`}
+                      title={`${getTrackerResourceLabel(rk, language)}: ${formatNumber(val)}`}
                       className={`inline-flex items-center gap-1 font-mono tabular-nums text-xs font-bold ${meta.textClass}`}
                     >
                       <ResourceIcon
@@ -566,10 +642,10 @@ export function GroupLeftSummary({
           {group.armoryBlockedCount > 0 && (
             <div className="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 leading-tight">
               {group.armoryBlockedCount}{' '}
-              {group.armoryBlockedCount === 1
-                ? 'nível exige'
-                : 'níveis exigem'}{' '}
-              Armory &gt; {currentArmoryLevel}
+              {language === 'pt'
+                ? `${group.armoryBlockedCount === 1 ? 'nível exige' : 'níveis exigem'} Arsenal`
+                : `${group.armoryBlockedCount === 1 ? 'level requires' : 'levels require'} Armory`}{' '}
+              &gt; {currentArmoryLevel}
             </div>
           )}
         </div>

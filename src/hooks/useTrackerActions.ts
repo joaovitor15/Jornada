@@ -6,9 +6,14 @@ import type {
   ItemGroupPlan,
   StaticLevelData,
   TrackerCatalogItem,
+  TrackerLanguage,
   TrackerProgressMap,
 } from '../types/tracker';
-import { HQ_ITEM_ID, getActiveUpgradeKey } from '../utils/trackerData';
+import {
+  HQ_ITEM_ID,
+  getActiveUpgradeKey,
+  getTrackerItemName,
+} from '../utils/trackerData';
 import {
   downloadProgressJson,
   type SavedTrackerState,
@@ -30,6 +35,7 @@ type ResolveExpiredTimersFn = (
 
 interface UseTrackerActionsParams {
   catalog: TrackerCatalogItem[];
+  language: TrackerLanguage;
   hqLevel: number;
   hqMaxLevel: number;
   armoryCapMode: ArmoryCapMode;
@@ -51,6 +57,7 @@ interface UseTrackerActionsParams {
 
 export function useTrackerActions({
   catalog,
+  language,
   hqLevel,
   hqMaxLevel,
   armoryCapMode,
@@ -233,10 +240,11 @@ export function useTrackerActions({
       );
       if (!levelData) return;
 
+      const itemName = getTrackerItemName(group.item, language);
       const label =
         group.instanceCount > 1
-          ? `${group.item.name} #${instanceIndex + 1}`
-          : group.item.name;
+          ? `${itemName} #${instanceIndex + 1}`
+          : itemName;
 
       setPendingUpgradeConfirm({
         kind: 'start',
@@ -249,7 +257,7 @@ export function useTrackerActions({
         buildTimeSeconds: levelData.build_time,
       });
     },
-    [allGroups, setPendingUpgradeConfirm],
+    [allGroups, language, setPendingUpgradeConfirm],
   );
 
   const requestStartHqUpgrade = useCallback(() => {
@@ -258,29 +266,30 @@ export function useTrackerActions({
       kind: 'start',
       itemId: HQ_ITEM_ID,
       instanceIndex: 0,
-      label: 'Quartel-General',
+      label: language === 'pt' ? 'Quartel-General' : 'Headquarters',
       fromLevel: hqLevel,
       targetLevel: nextHqLevelData.level,
       buildCost: nextHqLevelData.build_cost,
       buildTimeSeconds: nextHqLevelData.build_time,
     });
-  }, [hqLevel, nextHqLevelData, setPendingUpgradeConfirm]);
+  }, [hqLevel, language, nextHqLevelData, setPendingUpgradeConfirm]);
 
   const requestCompleteUpgrade = useCallback(
     (timer: ActiveUpgradeTimer) => {
       if (timer.itemId === HQ_ITEM_ID) {
         setPendingUpgradeConfirm({
           kind: 'complete',
-          label: 'Quartel-General',
+          label: language === 'pt' ? 'Quartel-General' : 'Headquarters',
           timer,
         });
         return;
       }
       const group = allGroups.find((g) => g.item.id === timer.itemId);
+      const itemName = group ? getTrackerItemName(group.item, language) : 'Item';
       const label = group
         ? group.instanceCount > 1
-          ? `${group.item.name} #${timer.instanceIndex + 1}`
-          : group.item.name
+          ? `${itemName} #${timer.instanceIndex + 1}`
+          : itemName
         : 'Item';
       setPendingUpgradeConfirm({
         kind: 'complete',
@@ -288,7 +297,7 @@ export function useTrackerActions({
         timer,
       });
     },
-    [allGroups, setPendingUpgradeConfirm],
+    [allGroups, language, setPendingUpgradeConfirm],
   );
 
   const handleConfirmPendingUpgrade = useCallback(

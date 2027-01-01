@@ -26,25 +26,29 @@ import type {
   ArmoryCapMode,
   ItemGroupPlan,
   TrackerCatalogItem,
+  TrackerLanguage,
   TrackerProgressMap,
   TrackerSectionKey,
+  TrackerTranslationsMap,
 } from '../../types/tracker';
 import {
   HQ_ITEM_ID,
   TRACKER_SECTIONS,
-  buildTrackerCatalog,
   computeItemGroupPlan,
   computeMaxHqProjection,
   computeSectionTotals,
   getActiveUpgradeKey,
   getCurrentArmoryLevel,
   getMaxArmoryForHq,
-  getSectionMeta,
-  loadStaticData,
+  getTrackerItemName,
+  getTrackerSectionColumnHeader,
+  loadTrackerStaticBundle,
 } from '../../utils/trackerData';
 import {
   type SavedTrackerState,
   loadSavedTrackerState,
+  loadTrackerLanguage,
+  saveTrackerLanguage,
   saveTrackerState,
 } from '../../utils/trackerStorage';
 import type {
@@ -117,6 +121,10 @@ export function TrackerView({
   onInitialCalculadoraHandled,
 }: TrackerViewProps) {
   const [catalog, setCatalog] = useState<TrackerCatalogItem[]>([]);
+  const [translations, setTranslations] = useState<TrackerTranslationsMap>({});
+  const [language, setLanguage] = useState<TrackerLanguage>(() =>
+    loadTrackerLanguage(),
+  );
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -131,6 +139,11 @@ export function TrackerView({
   const [activeTab, setActiveTab] = useState<TrackerTabKey>('defense');
   const [builderCount, setBuilderCount] = useState<1 | 2>(1);
   const [hideMaxed, setHideMaxed] = useState(false);
+
+  const handleLanguageChange = useCallback((nextLang: TrackerLanguage) => {
+    setLanguage(nextLang);
+    saveTrackerLanguage(nextLang);
+  }, []);
 
   const [quickEditOpen, setQuickEditOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -240,21 +253,24 @@ export function TrackerView({
           instanceLevels: nextInstances,
           customTargetLevel: existing.customTargetLevel,
         };
-        completedNames.push(`${item.name} (Nv ${clampedTarget})`);
+        completedNames.push(
+          `${getTrackerItemName(item, language)} (Nv ${clampedTarget})`,
+        );
       }
 
       return { nextHq, nextProgress, nextTimers, completedNames };
     },
-    [],
+    [language],
   );
 
   const fetchCatalog = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
     try {
-      const rawData = await loadStaticData();
-      const builtCatalog = buildTrackerCatalog(rawData);
+      const { catalog: builtCatalog, translations: loadedTranslations } =
+        await loadTrackerStaticBundle();
       setCatalog(builtCatalog);
+      setTranslations(loadedTranslations);
       const saved = loadSavedTrackerState(builtCatalog);
       const now = Date.now();
       const resolved = resolveExpiredTimers(
@@ -466,8 +482,13 @@ export function TrackerView({
     const hqUnlockIds = new Set(
       (nextHqLevelData.unlocks ?? []).map((u) => u._id),
     );
-    return getNextHqExtraUnlockNames(catalog, nextHqLevelData.level, hqUnlockIds);
-  }, [catalog, nextHqLevelData]);
+    return getNextHqExtraUnlockNames(
+      catalog,
+      nextHqLevelData.level,
+      hqUnlockIds,
+      language,
+    );
+  }, [catalog, language, nextHqLevelData]);
 
   const maxArmoryForHq = useMemo(
     () => getMaxArmoryForHq(catalog, hqLevel),
@@ -506,6 +527,7 @@ export function TrackerView({
 
   const actions = useTrackerActions({
     catalog,
+    language,
     hqLevel,
     hqMaxLevel,
     armoryCapMode,
@@ -630,35 +652,37 @@ export function TrackerView({
     readonly SegmentedTabOption<TrackerTabKey>[]
   >(() => {
     const base: SegmentedTabOption<TrackerTabKey>[] = TRACKER_SECTIONS.filter(
-      (
-        sec,
-      ): sec is {
-        key: Exclude<TrackerSectionKey, 'all'>;
-        labelPt: string;
-        columnHeader: string;
-      } => sec.key !== 'all',
+      (sec) => sec.key !== 'all',
     ).map((sec) => {
-      const running = sectionActiveCounts[sec.key];
+      const key = sec.key as Exclude<TrackerSectionKey, 'all'>;
+      const running = sectionActiveCounts[key];
+      const secLabel = language === 'pt' ? sec.labelPt : sec.labelEn;
       return {
-        value: sec.key,
-        label: running > 0 ? `${sec.labelPt} · ↑${running}` : sec.labelPt,
-        icon: SECTION_ICONS[sec.key],
-        completed: completedSections.has(sec.key),
+        value: key,
+        label: running > 0 ? `${secLabel} · ↑${running}` : secLabel,
+        icon: SECTION_ICONS[key],
+        completed: completedSections.has(key),
       };
     });
 
     if (!isAtMaxHq) {
       base.push({
         value: 'max_hq',
-        label: `Até QG ${hqMaxLevel}`,
+        label:
+          language === 'pt'
+            ? `Até QG ${hqMaxLevel}`
+            : `To HQ ${hqMaxLevel}`,
         icon: <Flag className="w-4 h-4" />,
       });
     }
 
     return base;
-  }, [sectionActiveCounts, completedSections, isAtMaxHq, hqMaxLevel]);
+  }, [sectionActiveCounts, completedSections, isAtMaxHq, hqMaxLevel, language]);
 
-  const sectionMeta = getSectionMeta(activeCategorySection);
+  const sectionHeaderLabel = getTrackerSectionColumnHeader(
+    activeCategorySection,
+    language,
+  );
 
   return (
     <div className="flex-1 flex flex-col bg-white text-slate-900">
@@ -670,11 +694,15 @@ export function TrackerView({
             type="button"
             onClick={() => setSettingsOpen(true)}
             disabled={loading || !!loadError}
-            aria-label="Abrir configurações do tracker"
+            aria-label={
+              language === 'pt'
+                ? 'Abrir configurações do tracker'
+                : 'Open tracker settings'
+            }
             className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-400 disabled:opacity-40 transition-colors cursor-pointer"
           >
             <Settings className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Configurações</span>
+            <span>{language === 'pt' ? 'Configurações' : 'Settings'}</span>
           </button>
         }
       />
@@ -712,6 +740,8 @@ export function TrackerView({
             <HqOverviewPanel
               hqLevel={hqLevel}
               hqMaxLevel={hqMaxLevel}
+              language={language}
+              translations={translations}
               nextHqLevelData={nextHqLevelData}
               calcHqLevelData={calcHqLevelData}
               nextHqExtraUnlockNames={nextHqExtraUnlockNames}
@@ -724,7 +754,11 @@ export function TrackerView({
               onStartHqUpgrade={actions.requestStartHqUpgrade}
               onCompleteHqUpgrade={actions.requestCompleteUpgrade}
               onEditHqUpgradeTimer={(timer) =>
-                setEditingTimerState({ timer, label: 'Quartel-General' })
+                setEditingTimerState({
+                  timer,
+                  label:
+                    language === 'pt' ? 'Quartel-General' : 'Headquarters',
+                })
               }
               onCalculateUpgrade={setCalcResultTarget}
               onOpenQuickEdit={() => setQuickEditOpen(true)}
@@ -777,11 +811,12 @@ export function TrackerView({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <div className="lg:col-span-9 min-w-0">
                   <ClashNinjaTable
-                    sectionHeaderLabel={sectionMeta.columnHeader}
+                    sectionHeaderLabel={sectionHeaderLabel}
                     groups={sectionGroups}
                     hqLevel={hqLevel}
                     currentArmoryLevel={currentArmoryLevel}
                     exactNumbers={false}
+                    language={language}
                     nowMs={nowMs}
                     onStartUpgrade={actions.requestStartUpgrade}
                     onCompleteUpgrade={actions.requestCompleteUpgrade}
@@ -799,6 +834,7 @@ export function TrackerView({
                     activeSectionTotals.totalBuildTimeSeconds +
                     activeSectionTotals.activeRemainingSeconds
                   }
+                  language={language}
                 />
               </div>
             )}
@@ -810,6 +846,7 @@ export function TrackerView({
       <BulkEditLevelsModal
         open={quickEditOpen}
         catalog={catalog}
+        language={language}
         hqLevel={hqLevel}
         hqMaxLevel={hqMaxLevel}
         progressMap={progressMap}
@@ -839,8 +876,10 @@ export function TrackerView({
 
       <TrackerSettingsModal
         open={settingsOpen}
+        language={language}
         hideMaxed={hideMaxed}
         onClose={() => setSettingsOpen(false)}
+        onLanguageChange={handleLanguageChange}
         onToggleHideMaxed={() => setHideMaxed((prev) => !prev)}
         onExport={actions.handleExport}
         onOpenImport={() => setImportModalOpen(true)}

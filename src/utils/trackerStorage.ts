@@ -4,12 +4,38 @@ import type {
   TrackerCatalogItem,
   TrackerExportPayload,
   TrackerImportResult,
+  TrackerLanguage,
   TrackerProgressMap,
 } from '../types/tracker';
 import { HQ_ITEM_ID, getActiveUpgradeKey } from './trackerData';
 
 const TRACKER_STORAGE_KEY = 'boom-beach-static-tracker-state-v2';
 const LEGACY_V1_STORAGE_KEY = 'boom-beach-static-tracker-progress-v1';
+const TRACKER_LANGUAGE_STORAGE_KEY = 'boom-beach-static-tracker-language-v1';
+
+export function loadTrackerLanguage(): TrackerLanguage {
+  if (typeof window === 'undefined') {
+    return 'pt';
+  }
+  try {
+    return window.localStorage.getItem(TRACKER_LANGUAGE_STORAGE_KEY) === 'en'
+      ? 'en'
+      : 'pt';
+  } catch {
+    return 'pt';
+  }
+}
+
+export function saveTrackerLanguage(language: TrackerLanguage): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    window.localStorage.setItem(TRACKER_LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    // Ignora falhas de acesso ao storage
+  }
+}
 
 export interface SavedTrackerState {
   hqLevel: number;

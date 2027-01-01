@@ -3,6 +3,7 @@ import { Bomb, Check, Minus, Plus, Search, X } from 'lucide-react';
 import type {
   ItemGroupPlan,
   TrackerCatalogItem,
+  TrackerLanguage,
   TrackerProgressMap,
   TrackerSectionKey,
 } from '../../types/tracker';
@@ -12,11 +13,14 @@ import {
   computeItemGroupPlan,
   getCurrentArmoryLevel,
   getMaxArmoryForHq,
+  getTrackerItemName,
+  getTrackerSubSectionLabel,
 } from '../../utils/trackerData';
 
 interface BulkEditLevelsModalProps {
   open: boolean;
   catalog: TrackerCatalogItem[];
+  language: TrackerLanguage;
   hqLevel: number;
   hqMaxLevel: number;
   progressMap: TrackerProgressMap;
@@ -43,6 +47,7 @@ function cloneProgressMap(map: TrackerProgressMap): TrackerProgressMap {
 export function BulkEditLevelsModal({
   open,
   catalog,
+  language,
   hqLevel,
   hqMaxLevel,
   progressMap,
@@ -99,7 +104,11 @@ export function BulkEditLevelsModal({
       if (!q) return true;
       return (
         group.item.name.toLowerCase().includes(q) ||
-        group.item.type.toLowerCase().includes(q)
+        group.item.namePt.toLowerCase().includes(q) ||
+        group.item.nameEn.toLowerCase().includes(q) ||
+        group.item.type.toLowerCase().includes(q) ||
+        group.item.typePt.toLowerCase().includes(q) ||
+        group.item.typeEn.toLowerCase().includes(q)
       );
     });
   }, [draftGroups, sectionFilter, query]);
@@ -314,7 +323,7 @@ export function BulkEditLevelsModal({
                       : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300'
                   }`}
                 >
-                  {sec.labelPt} ({count})
+                  {language === 'pt' ? sec.labelPt : sec.labelEn} ({count})
                 </button>
               );
             })}
@@ -353,6 +362,11 @@ export function BulkEditLevelsModal({
                 (inst) => inst.currentLevel >= group.upgradableMaxLevel,
               );
 
+              const itemName = getTrackerItemName(group.item, language);
+              const subSectionLabel = getTrackerSubSectionLabel(
+                group.item,
+                language,
+              );
               return (
                 <Fragment key={group.item.id}>
                   {showSubHeader && (
@@ -361,7 +375,7 @@ export function BulkEditLevelsModal({
                         className="w-3.5 h-3.5 text-slate-500"
                         aria-hidden="true"
                       />
-                      <span>{group.item.subSection}</span>
+                      <span>{subSectionLabel}</span>
                     </div>
                   )}
                   <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-3.5 space-y-2.5">
@@ -369,7 +383,7 @@ export function BulkEditLevelsModal({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-bold text-slate-900">
-                          {group.item.name}
+                          {itemName}
                         </span>
                         {isMulti && (
                           <span className="text-xs font-mono tabular-nums text-slate-500">
@@ -442,14 +456,22 @@ export function BulkEditLevelsModal({
                               group.instances[0].currentLevel - 1,
                             )
                           }
-                          aria-label={`Diminuir nível de ${group.item.name}`}
+                          aria-label={
+                            language === 'pt'
+                              ? `Diminuir nível de ${itemName}`
+                              : `Decrease ${itemName} level`
+                          }
                           className="min-h-[34px] min-w-[34px] rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-35 inline-flex items-center justify-center cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
 
                         <select
-                          aria-label={`Nível de ${group.item.name}`}
+                          aria-label={
+                            language === 'pt'
+                              ? `Nível de ${itemName}`
+                              : `${itemName} level`
+                          }
                           value={group.instances[0].currentLevel}
                           onChange={(e) =>
                             setInstanceLevel(group, 0, Number(e.target.value))
@@ -476,7 +498,11 @@ export function BulkEditLevelsModal({
                               group.instances[0].currentLevel + 1,
                             )
                           }
-                          aria-label={`Aumentar nível de ${group.item.name}`}
+                          aria-label={
+                            language === 'pt'
+                              ? `Aumentar nível de ${itemName}`
+                              : `Increase ${itemName} level`
+                          }
                           className="min-h-[34px] min-w-[34px] rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-35 inline-flex items-center justify-center cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -508,7 +534,11 @@ export function BulkEditLevelsModal({
                             #{inst.instanceIndex + 1}
                           </span>
                           <select
-                            aria-label={`Nível de ${group.item.name} #${inst.instanceIndex + 1}`}
+                            aria-label={
+                              language === 'pt'
+                                ? `Nível de ${itemName} #${inst.instanceIndex + 1}`
+                                : `${itemName} #${inst.instanceIndex + 1} level`
+                            }
                             value={inst.currentLevel}
                             onChange={(e) =>
                               setInstanceLevel(

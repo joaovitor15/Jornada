@@ -64,17 +64,33 @@ export interface HqUnlockStep {
   quantity: number;
 }
 
+export type TrackerLanguage = 'pt' | 'en';
+
+export interface TrackerTranslationEntry {
+  PT?: string;
+  EN?: string;
+}
+
+export type TrackerTranslationsMap = Record<string, TrackerTranslationEntry>;
+
 export interface TrackerCatalogItem {
   id: number;
   extraId?: number;
   name: string;
+  namePt: string;
+  nameEn: string;
   type: string;
+  typePt: string;
+  typeEn: string;
   category: StaticCategoryKey;
   section: Exclude<TrackerSectionKey, 'all'>;
   /** Subtipo exibido em seção própria dentro de uma aba (ex.: Minas dentro de Tropas). */
   subSection?: string;
+  subSectionEn?: string;
   upgradeBuildingId?: number;
   upgradeBuildingName?: string;
+  upgradeBuildingNamePt?: string;
+  upgradeBuildingNameEn?: string;
   levels: StaticLevelData[];
   minLevel: number;
   /** Nível inicial ao desbloquear (0 para construções a construir; minLevel=1 para QG, tropas, canhoneira, minas e heróis). */

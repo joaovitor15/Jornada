@@ -1,13 +1,18 @@
 import type {
   ItemGroupPlan,
   TrackerCatalogItem,
+  TrackerLanguage,
   TrackerSectionKey,
 } from '../../../types/tracker';
-import { TRACKER_SECTIONS } from '../../../utils/trackerData';
+import {
+  TRACKER_SECTIONS,
+  getTrackerItemName,
+} from '../../../utils/trackerData';
 
 export interface SectionProgressItem {
   key: Exclude<TrackerSectionKey, 'all'>;
   labelPt: string;
+  labelEn: string;
   unlockedCount: number;
   completedLevels: number;
   targetLevels: number;
@@ -19,14 +24,14 @@ export function computeSectionProgressList(
   hqItemId: number,
 ): SectionProgressItem[] {
   const sections = TRACKER_SECTIONS.filter(
-    (
-      s,
-    ): s is {
-      key: Exclude<TrackerSectionKey, 'all'>;
-      labelPt: string;
-      columnHeader: string;
-    } => s.key !== 'all',
-  );
+    (s) => s.key !== 'all',
+  ) as Array<{
+    key: Exclude<TrackerSectionKey, 'all'>;
+    labelPt: string;
+    labelEn: string;
+    columnHeader: string;
+    columnHeaderEn: string;
+  }>;
 
   return sections.map((sec) => {
     const groups = allGroups.filter(
@@ -42,6 +47,7 @@ export function computeSectionProgressList(
     return {
       key: sec.key,
       labelPt: sec.labelPt,
+      labelEn: sec.labelEn,
       unlockedCount: groups.length,
       completedLevels: completed,
       targetLevels: target,
@@ -54,6 +60,7 @@ export function getNextHqExtraUnlockNames(
   catalog: TrackerCatalogItem[],
   nextHqLevel: number,
   hqUnlocksIds: Set<number>,
+  language: TrackerLanguage = 'pt',
 ): string[] {
   const names: string[] = [];
   for (const item of catalog) {
@@ -61,7 +68,7 @@ export function getNextHqExtraUnlockNames(
     if (hqUnlocksIds.has(item.id)) continue;
     const req = item.unlockHq ?? item.levels[0]?.required_hq;
     if (req === nextHqLevel) {
-      names.push(item.name);
+      names.push(getTrackerItemName(item, language));
     }
   }
   return names;

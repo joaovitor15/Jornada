@@ -15,6 +15,8 @@ import type {
   ActiveUpgradeTimer,
   SectionAggregateTotals,
   StaticLevelData,
+  TrackerLanguage,
+  TrackerTranslationsMap,
 } from '../../types/tracker';
 import {
   RESOURCE_META,
@@ -23,6 +25,8 @@ import {
   formatCountdownSeconds,
   formatNumber,
   getPresentResourceKeys,
+  getTrackerResourceLabel,
+  getTrackerUnlockName,
   getUpgradeProgressPercent,
 } from '../../utils/trackerData';
 import {
@@ -82,6 +86,8 @@ function HqArtwork({
 interface HqOverviewPanelProps {
   hqLevel: number;
   hqMaxLevel: number;
+  language: TrackerLanguage;
+  translations: TrackerTranslationsMap;
   nextHqLevelData: StaticLevelData | null;
   calcHqLevelData: StaticLevelData | null;
   nextHqExtraUnlockNames: string[];
@@ -103,6 +109,8 @@ interface HqOverviewPanelProps {
 export function HqOverviewPanel({
   hqLevel,
   hqMaxLevel,
+  language,
+  translations,
   nextHqLevelData,
   calcHqLevelData,
   nextHqExtraUnlockNames,
@@ -137,8 +145,9 @@ export function HqOverviewPanel({
   const nextHqUnlockSummary: string[] = [];
   if (nextHqLevelData?.unlocks) {
     for (const u of nextHqLevelData.unlocks) {
+      const unlockLabel = getTrackerUnlockName(u, translations, language);
       nextHqUnlockSummary.push(
-        u.quantity > 1 ? `${u.name} ×${u.quantity}` : u.name,
+        u.quantity > 1 ? `${unlockLabel} ×${u.quantity}` : unlockLabel,
       );
     }
   }
@@ -147,7 +156,13 @@ export function HqOverviewPanel({
   }
 
   return (
-    <section aria-label="Visão geral do Quartel-General">
+    <section
+      aria-label={
+        language === 'pt'
+          ? 'Visão geral do Quartel-General'
+          : 'Headquarters overview'
+      }
+    >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
         {/* Coluna 1: Imagem do QG atual à esquerda + título e barras de progresso direto no fundo */}
         <div className="lg:col-span-5 py-2 sm:py-3 flex flex-col justify-center">
@@ -159,7 +174,7 @@ export function HqOverviewPanel({
             <div className="flex-1 min-w-0 space-y-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-display text-2xl font-bold tracking-wide text-slate-900 leading-none">
-                  Quartel-General{' '}
+                  {language === 'pt' ? 'Quartel-General' : 'Headquarters'}{' '}
                   <span className="font-mono tabular-nums text-blue-700">
                     {hqLevel}
                   </span>
@@ -181,18 +196,23 @@ export function HqOverviewPanel({
                   className="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-700 hover:border-blue-300 hover:bg-blue-50 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <Coins className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>Total QG {hqLevel}</span>
+                  <span>
+                    {language === 'pt'
+                      ? `Total QG ${hqLevel}`
+                      : `HQ ${hqLevel} Total`}
+                  </span>
                 </button>
               </div>
 
               {/* Progresso por categoria empilhado */}
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-slate-600">
-                  Progresso
+                  {language === 'pt' ? 'Progresso' : 'Progress'}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   {sectionProgress.map((sec) => {
                     const isLocked = sec.unlockedCount === 0;
+                    const secLabel = language === 'pt' ? sec.labelPt : sec.labelEn;
                     const barColor = isLocked
                       ? 'bg-slate-300'
                       : sec.pct >= 100
@@ -204,8 +224,10 @@ export function HqOverviewPanel({
                         key={sec.key}
                         title={
                           isLocked
-                            ? `${sec.labelPt}: nenhum item desbloqueado no QG ${hqLevel}`
-                            : `${sec.labelPt}: ${sec.completedLevels}/${sec.targetLevels} níveis (${sec.pct}%)`
+                            ? language === 'pt'
+                              ? `${secLabel}: nenhum item desbloqueado no QG ${hqLevel}`
+                              : `${secLabel}: no items unlocked at HQ ${hqLevel}`
+                            : `${secLabel}: ${sec.completedLevels}/${sec.targetLevels} ${language === 'pt' ? 'níveis' : 'levels'} (${sec.pct}%)`
                         }
                         className="w-full flex items-center gap-2.5 py-0.5"
                       >
@@ -216,7 +238,7 @@ export function HqOverviewPanel({
                               : 'font-medium text-slate-700'
                           }`}
                         >
-                          {sec.labelPt}
+                          {secLabel}
                         </span>
                         <div className="flex-1 max-w-[140px] h-2 rounded-full bg-slate-200 overflow-hidden">
                           <div
@@ -249,7 +271,7 @@ export function HqOverviewPanel({
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-600">
-                Próximo QG
+                {language === 'pt' ? 'Próximo QG' : 'Next HQ'}
               </span>
               <button
                 type="button"
@@ -257,7 +279,8 @@ export function HqOverviewPanel({
                 onClick={() => {
                   if (!calcHqLevelData) return;
                   onCalculateUpgrade({
-                    label: 'Quartel-General',
+                    label:
+                      language === 'pt' ? 'Quartel-General' : 'Headquarters',
                     level: calcHqLevelData.level,
                     costs: calcHqLevelData.build_cost,
                     afterActiveUpgrade: Boolean(hqActiveUpgrade),
@@ -324,7 +347,7 @@ export function HqOverviewPanel({
                       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden divide-y divide-slate-200 text-xs">
                         <div className="grid grid-cols-[auto_1fr] items-center">
                           <div className="px-2.5 py-2 bg-slate-50 font-semibold text-slate-600 border-r border-slate-200 whitespace-nowrap">
-                            Custo
+                            {language === 'pt' ? 'Custo' : 'Cost'}
                           </div>
                           <div className="px-2.5 py-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
                             {nextHqCostKeys.length > 0 ? (
@@ -334,7 +357,7 @@ export function HqOverviewPanel({
                                 return (
                                   <span
                                     key={rk}
-                                    title={`${meta.labelPt}: ${formatNumber(val)}`}
+                                    title={`${getTrackerResourceLabel(rk, language)}: ${formatNumber(val)}`}
                                     className={`inline-flex items-center gap-1 font-mono tabular-nums font-bold ${meta.textClass}`}
                                   >
                                     <ResourceIcon
@@ -353,10 +376,10 @@ export function HqOverviewPanel({
 
                         <div className="grid grid-cols-[auto_1fr] items-center">
                           <div className="px-2.5 py-2 bg-slate-50 font-semibold text-slate-600 border-r border-slate-200 whitespace-nowrap">
-                            Duração
+                            {language === 'pt' ? 'Duração' : 'Time'}
                           </div>
                           <div
-                            title={`${formatNumber(nextHqLevelData.build_time)} segundos`}
+                            title={`${formatNumber(nextHqLevelData.build_time)} ${language === 'pt' ? 'segundos' : 'seconds'}`}
                             className="px-2.5 py-2 font-mono tabular-nums font-semibold text-slate-900"
                           >
                             {formatBuildTimeSeconds(nextHqLevelData.build_time)}
@@ -370,7 +393,7 @@ export function HqOverviewPanel({
                 {nextHqUnlockSummary.length > 0 && (
                   <p className="text-[11px] text-slate-600 leading-relaxed">
                     <strong className="font-semibold text-slate-800">
-                      Libera:
+                      {language === 'pt' ? 'Libera:' : 'Unlocks:'}
                     </strong>{' '}
                     {nextHqUnlockSummary.join(' · ')}
                   </p>
@@ -382,10 +405,12 @@ export function HqOverviewPanel({
                   <Check className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />
                 </div>
                 <p className="text-sm font-semibold text-emerald-700">
-                  Totalmente atualizado
+                  {language === 'pt' ? 'Totalmente atualizado' : 'Fully upgraded'}
                 </p>
                 <p className="text-xs text-slate-500">
-                  Quartel-General no nível máximo (QG {hqMaxLevel}).
+                  {language === 'pt'
+                    ? `Quartel-General no nível máximo (QG ${hqMaxLevel}).`
+                    : `Headquarters at max level (HQ ${hqMaxLevel}).`}
                 </p>
               </div>
             )}
@@ -427,7 +452,11 @@ export function HqOverviewPanel({
                   className="w-4 h-4 stroke-[2.5] shrink-0"
                   aria-hidden="true"
                 />
-                <span>Iniciar atualização para QG {nextHqLevelData.level}</span>
+                <span>
+                  {language === 'pt'
+                    ? `Iniciar atualização para QG ${nextHqLevelData.level}`
+                    : `Start upgrade to HQ ${nextHqLevelData.level}`}
+                </span>
               </button>
             ))}
         </div>
@@ -435,7 +464,7 @@ export function HqOverviewPanel({
         {/* Coluna 3: Atualização e Ferramentas (borda fina, sem fundo preenchido) */}
         <div className="lg:col-span-3 rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col gap-3">
           <div className="text-xs font-semibold text-slate-600">
-            Atualização e Ferramentas
+            {language === 'pt' ? 'Atualização e Ferramentas' : 'Updates & Tools'}
           </div>
 
           <div className="flex flex-col gap-2 flex-1">
@@ -445,7 +474,7 @@ export function HqOverviewPanel({
               className="w-full min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 hover:border-slate-400 active:scale-[0.99] transition-all cursor-pointer shadow-2xs"
             >
               <Pencil className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Editar</span>
+              <span>{language === 'pt' ? 'Editar' : 'Edit'}</span>
             </button>
 
             <div className="border-t border-slate-200/90 my-1" />
@@ -459,7 +488,11 @@ export function HqOverviewPanel({
                 className="w-3.5 h-3.5 text-amber-700 shrink-0"
                 aria-hidden="true"
               />
-              <span>Calculadora de Recursos</span>
+              <span>
+                {language === 'pt'
+                  ? 'Calculadora de Recursos'
+                  : 'Resource Calculator'}
+              </span>
             </button>
 
             <button
@@ -471,7 +504,7 @@ export function HqOverviewPanel({
                 className="w-3.5 h-3.5 text-sky-700 shrink-0"
                 aria-hidden="true"
               />
-              <span>Recrutamento</span>
+              <span>{language === 'pt' ? 'Recrutamento' : 'Recruitment'}</span>
             </button>
           </div>
         </div>

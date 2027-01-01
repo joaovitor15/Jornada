@@ -16,48 +16,57 @@ import type {
   StaticResourceKey,
   TrackerCatalogItem,
   TrackerItemProgress,
+  TrackerLanguage,
   TrackerProgressMap,
   TrackerSectionKey,
+  TrackerTranslationsMap,
 } from '../types/tracker';
 
 export const STATIC_DATA_URL =
   '/assets/aistudio/static_data_atualizado_1019b966.json';
+export const BB_TRANSLATIONS_URL = '/assets/bb/translations_pt_en.json';
 export const HQ_ITEM_ID = 1000001;
 export const ARMORY_ITEM_ID = 1000007;
 
 export const STATIC_CATEGORIES: readonly {
   key: StaticCategoryKey;
   labelPt: string;
+  labelEn: string;
   rawKey: StaticCategoryKey;
 }[] = [
-  { key: 'buildings', labelPt: 'Construções', rawKey: 'buildings' },
-  { key: 'troops', labelPt: 'Tropas', rawKey: 'troops' },
+  { key: 'buildings', labelPt: 'Construções', labelEn: 'Buildings', rawKey: 'buildings' },
+  { key: 'troops', labelPt: 'Tropas', labelEn: 'Troops', rawKey: 'troops' },
   {
     key: 'gunboat_abilities',
     labelPt: 'Canhoneira',
+    labelEn: 'Gunboat',
     rawKey: 'gunboat_abilities',
   },
-  { key: 'mines', labelPt: 'Minas', rawKey: 'mines' },
-  { key: 'heroes', labelPt: 'Heróis', rawKey: 'heroes' },
+  { key: 'mines', labelPt: 'Minas', labelEn: 'Mines', rawKey: 'mines' },
+  { key: 'heroes', labelPt: 'Heróis', labelEn: 'Heroes', rawKey: 'heroes' },
 ] as const;
 
 export const TRACKER_SECTIONS: readonly {
   key: TrackerSectionKey;
   labelPt: string;
+  labelEn: string;
   columnHeader: string;
+  columnHeaderEn: string;
 }[] = [
-  { key: 'defense', labelPt: 'Defesas', columnHeader: 'Defesa' },
-  { key: 'army', labelPt: 'Exército', columnHeader: 'Exército' },
-  { key: 'resource', labelPt: 'Recursos', columnHeader: 'Recurso' },
-  { key: 'support', labelPt: 'Suporte', columnHeader: 'Suporte' },
-  { key: 'troops', labelPt: 'Tropas', columnHeader: 'Tropa' },
+  { key: 'defense', labelPt: 'Defesas', labelEn: 'Defense', columnHeader: 'Defesa', columnHeaderEn: 'Defense' },
+  { key: 'army', labelPt: 'Exército', labelEn: 'Army', columnHeader: 'Exército', columnHeaderEn: 'Army' },
+  { key: 'resource', labelPt: 'Recursos', labelEn: 'Resources', columnHeader: 'Recurso', columnHeaderEn: 'Resource' },
+  { key: 'support', labelPt: 'Suporte', labelEn: 'Support', columnHeader: 'Suporte', columnHeaderEn: 'Support' },
+  { key: 'troops', labelPt: 'Tropas', labelEn: 'Troops', columnHeader: 'Tropa', columnHeaderEn: 'Troop' },
   {
     key: 'gunboat_abilities',
     labelPt: 'Canhoneira',
+    labelEn: 'Gunboat',
     columnHeader: 'Habilidade',
+    columnHeaderEn: 'Ability',
   },
-  { key: 'heroes', labelPt: 'Heróis', columnHeader: 'Herói' },
-  { key: 'all', labelPt: 'Todos', columnHeader: 'Item' },
+  { key: 'heroes', labelPt: 'Heróis', labelEn: 'Heroes', columnHeader: 'Herói', columnHeaderEn: 'Hero' },
+  { key: 'all', labelPt: 'Todos', labelEn: 'All', columnHeader: 'Item', columnHeaderEn: 'Item' },
 ] as const;
 
 export const RESOURCE_META: Record<
@@ -65,6 +74,7 @@ export const RESOURCE_META: Record<
   {
     rawKey: StaticResourceKey;
     labelPt: string;
+    labelEn: string;
     shortPt: string;
     iconKey: 'madeira' | 'pedra' | 'ferro' | 'ouro';
     textClass: string;
@@ -73,6 +83,7 @@ export const RESOURCE_META: Record<
   wood: {
     rawKey: 'wood',
     labelPt: 'Madeira (wood)',
+    labelEn: 'Wood',
     shortPt: 'wood',
     iconKey: 'madeira',
     textClass: 'text-orange-800',
@@ -80,6 +91,7 @@ export const RESOURCE_META: Record<
   stone: {
     rawKey: 'stone',
     labelPt: 'Pedra (stone)',
+    labelEn: 'Stone',
     shortPt: 'stone',
     iconKey: 'pedra',
     textClass: 'text-slate-700',
@@ -87,6 +99,7 @@ export const RESOURCE_META: Record<
   iron: {
     rawKey: 'iron',
     labelPt: 'Ferro (iron)',
+    labelEn: 'Iron',
     shortPt: 'iron',
     iconKey: 'ferro',
     textClass: 'text-sky-700',
@@ -94,6 +107,7 @@ export const RESOURCE_META: Record<
   gold: {
     rawKey: 'gold',
     labelPt: 'Ouro (gold)',
+    labelEn: 'Gold',
     shortPt: 'gold',
     iconKey: 'ouro',
     textClass: 'text-yellow-700',
@@ -245,6 +259,104 @@ export async function loadStaticData(): Promise<StaticDataFile> {
   return obj as StaticDataFile;
 }
 
+export async function loadTrackerTranslations(): Promise<TrackerTranslationsMap> {
+  const response = await fetch(BB_TRANSLATIONS_URL, { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error(
+      `Falha ao carregar translations_pt_en.json do Boom Beach (HTTP ${response.status}).`,
+    );
+  }
+  const parsed = (await response.json()) as unknown;
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Conteúdo de translations_pt_en.json do Boom Beach inválido.');
+  }
+  return parsed as TrackerTranslationsMap;
+}
+
+function resolveBbTranslation(
+  translations: TrackerTranslationsMap,
+  key: string,
+  fallback: string,
+): { pt: string; en: string } {
+  const entry = translations[key];
+  return {
+    pt: entry?.PT?.trim() || fallback,
+    en: entry?.EN?.trim() || fallback,
+  };
+}
+
+function normalizeBbTypeKey(rawType: string): string {
+  return `BB_TYPE_${rawType.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`;
+}
+
+export function getTrackerItemName(
+  item: Pick<TrackerCatalogItem, 'name' | 'namePt' | 'nameEn'>,
+  language: TrackerLanguage,
+): string {
+  return language === 'en' ? item.nameEn || item.name : item.namePt || item.name;
+}
+
+export function getTrackerUnlockName(
+  unlock: { _id: number; name: string },
+  translations: TrackerTranslationsMap,
+  language: TrackerLanguage,
+): string {
+  const resolved = resolveBbTranslation(
+    translations,
+    `BB_ITEM_${unlock._id}`,
+    unlock.name,
+  );
+  return language === 'en' ? resolved.en : resolved.pt;
+}
+
+export function getTrackerResourceLabel(
+  resourceKey: StaticResourceKey,
+  language: TrackerLanguage,
+): string {
+  const meta = RESOURCE_META[resourceKey];
+  return language === 'en' ? meta.labelEn : meta.labelPt;
+}
+
+export function getTrackerSectionLabel(
+  sectionKey: TrackerSectionKey,
+  language: TrackerLanguage,
+): string {
+  const meta = getSectionMeta(sectionKey);
+  return language === 'en' ? meta.labelEn : meta.labelPt;
+}
+
+export function getTrackerSectionColumnHeader(
+  sectionKey: TrackerSectionKey,
+  language: TrackerLanguage,
+): string {
+  const meta = getSectionMeta(sectionKey);
+  return language === 'en' ? meta.columnHeaderEn : meta.columnHeader;
+}
+
+export function getTrackerSubSectionLabel(
+  item: Pick<TrackerCatalogItem, 'subSection' | 'subSectionEn'>,
+  language: TrackerLanguage,
+): string | undefined {
+  if (!item.subSection) return undefined;
+  return language === 'en' ? item.subSectionEn || item.subSection : item.subSection;
+}
+
+export async function loadTrackerStaticBundle(): Promise<{
+  rawData: StaticDataFile;
+  translations: TrackerTranslationsMap;
+  catalog: TrackerCatalogItem[];
+}> {
+  const [rawData, translations] = await Promise.all([
+    loadStaticData(),
+    loadTrackerTranslations(),
+  ]);
+  return {
+    rawData,
+    translations,
+    catalog: buildTrackerCatalog(rawData, translations),
+  };
+}
+
 function resolveSection(
   category: StaticCategoryKey,
   itemType: string,
@@ -269,10 +381,22 @@ function resolveSection(
   return category;
 }
 
-export function buildTrackerCatalog(data: StaticDataFile): TrackerCatalogItem[] {
-  const buildingNamesById = new Map<number, string>();
+export function buildTrackerCatalog(
+  data: StaticDataFile,
+  translations: TrackerTranslationsMap = {},
+): TrackerCatalogItem[] {
+  const buildingNamesById = new Map<number, { raw: string; pt: string; en: string }>();
   for (const building of data.buildings) {
-    buildingNamesById.set(building._id, building.name);
+    const resolved = resolveBbTranslation(
+      translations,
+      `BB_ITEM_${building._id}`,
+      building.name,
+    );
+    buildingNamesById.set(building._id, {
+      raw: building.name,
+      pt: resolved.pt,
+      en: resolved.en,
+    });
   }
 
   const unlocksByTargetId = new Map<number, HqUnlockStep[]>();
@@ -323,19 +447,43 @@ export function buildTrackerCatalog(data: StaticDataFile): TrackerCatalogItem[] 
         item.unlock_hq ??
         (cat.key !== 'buildings' ? item.levels[0]?.required_hq : undefined);
 
+      const resolvedName = resolveBbTranslation(
+        translations,
+        `BB_ITEM_${item._id}`,
+        item.name,
+      );
+      const resolvedType = resolveBbTranslation(
+        translations,
+        normalizeBbTypeKey(item.type),
+        item.type,
+      );
+      const resolvedSubMines = resolveBbTranslation(
+        translations,
+        'BB_SUB_MINES',
+        'Minas',
+      );
+      const upgradeBuilding =
+        item.upgrade_building !== undefined
+          ? buildingNamesById.get(item.upgrade_building)
+          : undefined;
+
       catalog.push({
         id: item._id,
         extraId: item.id,
         name: item.name,
+        namePt: resolvedName.pt,
+        nameEn: resolvedName.en,
         type: item.type,
+        typePt: resolvedType.pt,
+        typeEn: resolvedType.en,
         category: cat.key,
         section: resolveSection(cat.key, item.type),
-        subSection: cat.key === 'mines' ? 'Minas' : undefined,
+        subSection: cat.key === 'mines' ? resolvedSubMines.pt : undefined,
+        subSectionEn: cat.key === 'mines' ? resolvedSubMines.en : undefined,
         upgradeBuildingId: item.upgrade_building,
-        upgradeBuildingName:
-          item.upgrade_building !== undefined
-            ? buildingNamesById.get(item.upgrade_building)
-            : undefined,
+        upgradeBuildingName: upgradeBuilding?.raw,
+        upgradeBuildingNamePt: upgradeBuilding?.pt,
+        upgradeBuildingNameEn: upgradeBuilding?.en,
         levels: item.levels,
         minLevel: resolvedMinLevel,
         initialLevel: isNonHqBuilding ? 0 : resolvedMinLevel,
