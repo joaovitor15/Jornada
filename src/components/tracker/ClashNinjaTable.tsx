@@ -11,6 +11,7 @@ import {
   getTrackerItemName,
   getTrackerSubSectionLabel,
 } from '../../utils/trackerData';
+import { getBbItemImageSrc } from '../../utils/trackerImages';
 import type { UpgradeCalcTarget } from './UpgradeResourceResultModal';
 import { TrackerAllLevelsModal } from './table/TrackerAllLevelsModal';
 import {
@@ -287,13 +288,28 @@ export function ClashNinjaTable({
               <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs overflow-hidden">
                 <div className="bg-slate-50 px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-200">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shrink-0">
-                      <ItemTypeIcon
-                        category={group.item.category}
-                        type={group.item.type}
-                        className="w-4 h-4"
-                      />
-                    </div>
+                    {(() => {
+                      const imgSrc = getBbItemImageSrc(group.item.id);
+                      if (imgSrc) {
+                        return (
+                          <img
+                            src={imgSrc}
+                            alt={itemName}
+                            draggable={false}
+                            className="w-10 h-10 object-contain shrink-0 select-none drop-shadow-2xs"
+                          />
+                        );
+                      }
+                      return (
+                        <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shrink-0">
+                          <ItemTypeIcon
+                            category={group.item.category}
+                            type={group.item.type}
+                            className="w-4 h-4"
+                          />
+                        </div>
+                      );
+                    })()}
                     <div className="min-w-0">
                       <h3 className="text-sm font-bold text-slate-900 truncate">
                         {itemName}
