@@ -245,6 +245,15 @@ const SARGENTOS_NORMAIS: readonly LeaderDefinition[] = [
     tropaOriginal: 'Bombardier',
   }),
   definirLider({
+    slug: 'sgt-giuseppe-sciagura',
+    legacyId: 'sgt-giuseppe-sciagura',
+    nome: 'Sgt. Giuseppe Sciagura',
+    categoria: 'sargento',
+    raridade: 'normal',
+    tropa: 'Bombardeiro',
+    tropaOriginal: 'Bombardier',
+  }),
+  definirLider({
     slug: 'mc-cmd-012',
     legacyId: 'mc-cmd-012',
     nome: 'MC-CMD-012',

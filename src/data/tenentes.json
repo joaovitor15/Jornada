@@ -16,18 +16,21 @@
     },
     {
       "slug": "lt-roberto-falcao",
+      "legacyId": "lt-roberto-falcao",
       "nome": "Lt. Roberto Falcao",
       "tropa": "Zooka",
       "tropaOriginal": "Zooka"
     },
     {
       "slug": "queen-nafanua",
+      "legacyId": "queen-nafanua",
       "nome": "Queen Nafanua",
       "tropa": "Guerreiro",
       "tropaOriginal": "Warrior"
     },
     {
       "slug": "tl-40-doomfetti",
+      "legacyId": "tl-40-doomfetti",
       "nome": "TL-40 Doomfetti",
       "tropa": "Tanque",
       "tropaOriginal": "Tank"
@@ -54,27 +57,6 @@
       "nome": "ML-404 Mechalodon",
       "tropa": "Meca",
       "tropaOriginal": "Mech"
-    },
-    {
-      "slug": "queen-nafanua",
-      "legacyId": "queen-nafanua",
-      "nome": "Queen Nafanua",
-      "tropa": "Guerreiro",
-      "tropaOriginal": "Warrior"
-    },
-    {
-      "slug": "tl-40-doomfetti",
-      "legacyId": "tl-40-doomfetti",
-      "nome": "TL-40 Doomfetti",
-      "tropa": "Tanque",
-      "tropaOriginal": "Tank"
-    },
-    {
-      "slug": "lt-roberto-falcao",
-      "legacyId": "lt-roberto-falcao",
-      "nome": "Lt. Roberto Falcao",
-      "tropa": "Zooka",
-      "tropaOriginal": "Zooka"
     },
     {
       "slug": "lt-linnea-friskdahl",

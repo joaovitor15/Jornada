@@ -28,6 +28,7 @@ import {
   ordenarLideresPorProgresso,
   sanitizarCopiasLider,
 } from '../utils/leaders';
+import { getBbLeaderImageSrc } from '../utils/leaderImages';
 
 interface LeadersViewProps {
   copiasPorLider: LeaderCopiesMap;
@@ -195,12 +196,23 @@ function LeaderLeftSummary({
   const rotuloCategoria =
     lider.categoria === 'sargento' ? 'Sargento' : 'Tenente';
   const faltam = Math.max(0, MAX_LEADER_COPIES - copias);
+  const imgSrc = getBbLeaderImageSrc(lider.id);
 
   return (
     <div className="flex flex-col items-center text-center gap-2">
-      <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center">
-        <RarityIcon raridade={lider.raridade} className="w-5 h-5" />
-      </div>
+      {imgSrc ? (
+        <img
+          src={imgSrc}
+          alt={lider.nome}
+          loading="lazy"
+          decoding="async"
+          className="w-16 h-16 object-contain select-none drop-shadow-2xs"
+        />
+      ) : (
+        <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center">
+          <RarityIcon raridade={lider.raridade} className="w-5 h-5" />
+        </div>
+      )}
 
       <div className="space-y-0.5 min-w-0">
         <div className="text-sm font-bold text-slate-900 leading-snug break-words">
@@ -417,6 +429,7 @@ export function LeadersView({
                     const completo = copias >= MAX_LEADER_COPIES;
                     const rotuloCategoria =
                       lider.categoria === 'sargento' ? 'Sargento' : 'Tenente';
+                    const imgSrc = getBbLeaderImageSrc(lider.id);
 
                     return (
                       <article
@@ -425,12 +438,22 @@ export function LeadersView({
                       >
                         <div className="bg-slate-50 px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-200">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
-                              <RarityIcon
-                                raridade={lider.raridade}
-                                className="w-4 h-4"
+                            {imgSrc ? (
+                              <img
+                                src={imgSrc}
+                                alt={lider.nome}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-10 h-10 object-contain shrink-0 select-none drop-shadow-2xs"
                               />
-                            </div>
+                            ) : (
+                              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                                <RarityIcon
+                                  raridade={lider.raridade}
+                                  className="w-4 h-4"
+                                />
+                              </div>
+                            )}
                             <div className="min-w-0">
                               <h3 className="text-sm font-bold text-slate-900 truncate">
                                 {lider.nome}

@@ -6,7 +6,7 @@ import { BB_ITEM_IMAGE_BY_ID, getBbItemImageSrc } from './trackerImages';
 
 test('all mapped Boom Beach item images exist on disk and are non-empty', () => {
   const entries = Object.entries(BB_ITEM_IMAGE_BY_ID);
-  assert.equal(entries.length, 28);
+  assert.equal(entries.length, 58);
 
   for (const [idStr, publicUrl] of entries) {
     const id = Number(idStr);
